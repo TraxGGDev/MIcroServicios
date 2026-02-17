@@ -106,7 +106,19 @@ const products = [
 
 app.get("/search", (req, res)=>{
   const {q} = req.query;
-})
+  const filtered = products.filter(p => p.name.toLowerCase().includes(q?.toLowerCase() || ''));
+  res.json(filtered);
+});
+
+// Endpoint: Agregar al carrito
+app.post('/cart', (req, res) => {
+  const { productId } = req.body;
+  const product = products.find(p => p.id === parseInt(productId));
+  
+  if (!product) return res.status(404).json({ error: "Producto no encontrado" });
+  
+  res.json({ message: `Agregado: ${product.name}`, cartSize: 1 });
+});
 
 async function start() {
   if (pool) {

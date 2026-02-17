@@ -7,6 +7,11 @@ export default function App() {
   const [text, setText] = useState("");
   const [status, setStatus] = useState("");
 
+  // --- Estados Nuevos (PCEL) ---
+  const [products, setProducts] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [pcelStatus, setPcelStatus] = useState("");
+
   async function load() {
     const res = await fetch(`${API_BASE}/items`);
     const data = await res.json();
