@@ -98,6 +98,16 @@ app.post("/api/items", async (req, res) => {
   }
 });
 
+//Bloque de PCEL
+const products = [
+  { id: 1, name: "NVIDIA RTX 4090", price: 35000, stock: 5 },
+  { id: 2, name: "Procesador AMD Ryzen 9", price: 12000, stock: 10 }
+];
+
+app.get("/search", (req, res)=>{
+  const {q} = req.query;
+})
+
 async function start() {
   if (pool) {
     pool.on("error", (err) => console.error("Postgres pool error:", err));
