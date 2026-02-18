@@ -99,19 +99,20 @@ app.post("/api/items", async (req, res) => {
 });
 
 //Bloque de PCEL
-const products = [
-  { id: 1, name: "NVIDIA RTX 4090", price: 35000, stock: 5 },
-  { id: 2, name: "Procesador AMD Ryzen 9", price: 12000, stock: 10 }
-];
+
 
 app.get("/search", (req, res)=>{
-  const {q} = req.query;
+  const {q} = req.body;
   const filtered = products.filter(p => p.name.toLowerCase().includes(q?.toLowerCase() || ''));
   res.json(filtered);
 });
 
 // Endpoint: Agregar al carrito
 app.post('/cart', (req, res) => {
+  const products = [
+  { id: 1, name: "NVIDIA RTX 4090", price: 35000, stock: 5 },
+  { id: 2, name: "Procesador AMD Ryzen 9", price: 12000, stock: 10 }
+];
   const { productId } = req.body;
   const product = products.find(p => p.id === parseInt(productId));
   
