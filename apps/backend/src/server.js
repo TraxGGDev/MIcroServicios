@@ -100,25 +100,39 @@ app.post("/api/items", async (req, res) => {
 
 //Bloque de PCEL
 
+ const products = [
+  { id: 1, name: "NVIDIA RTX 4090", price: 35000, stock: 5 },
+  { id: 2, name: "Procesador AMD Ryzen 9", price: 12000, stock: 10 }
+];
+
+const cart = [];
+
 
 app.get("/search", (req, res)=>{
-  const {q} = req.body;
+  const {q} = req.query;
   const filtered = products.filter(p => p.name.toLowerCase().includes(q?.toLowerCase() || ''));
   res.json(filtered);
 });
 
 // Endpoint: Agregar al carrito
 app.post('/cart', (req, res) => {
-  const products = [
-  { id: 1, name: "NVIDIA RTX 4090", price: 35000, stock: 5 },
-  { id: 2, name: "Procesador AMD Ryzen 9", price: 12000, stock: 10 }
-];
+ 
   const { productId } = req.body;
-  const product = products.find(p => p.id === parseInt(productId));
+  const productIndex = products.findIndex(p => p.id === parseInt(productId));
+  const product = products[productIndex];
   
   if (!product) return res.status(404).json({ error: "Producto no encontrado" });
+
+  cart.push({
+      ...product, // Copia los datos del producto
+      quantity: 1
+  });
+
+  return res.status(200).json({ 
+    message: `Agregado: ${product.name}`, 
+    cartContent: cart
+  });
   
-  res.json({ message: `Agregado: ${product.name}`, cartSize: 1 });
 });
 
 async function start() {

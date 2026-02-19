@@ -32,6 +32,13 @@ docker push "${HOST_REG}/${NAMESPACE}/frontend:${TAG}"
 ok "Imágenes publicadas en ${HOST_REG}"
 
 echo
+echo "== Triggering update in Cluster =="
+# Esto obliga a los pods a morir y nacer de nuevo, bajando la imagen actualizada
+kubectl -n "$NAMESPACE" rollout restart deployment/backend
+kubectl -n "$NAMESPACE" rollout restart deployment/frontend
+ok "Rollout restart disparado"
+
+echo
 echo "== Wait rollout =="
 kubectl -n "$NAMESPACE" rollout status deploy/backend --timeout=180s || {
   echo "Rollout backend falló. Diagnóstico:"
