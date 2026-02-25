@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart
+  namespace: {{ .Release.Namespace }}
+  labels: { app: cart }
+spec:
+  replicas: {{ .Values.cart.replicas }}
+  selector:
+    matchLabels: { app: cart }
+  template:
+    metadata:
+      labels: { app: cart }
+    spec:
+      containers:
+        - name: cart
+          image: {{ if .Values.registry }}{{ printf "%s/%s:%s" .Values.registry .Values.cart.image .Values.cart.tag | quote }}{{ else }}{{ printf "%s:%s" .Values.cart.image .Values.cart.tag | quote }}{{ end }}
+          ports:
+            - containerPort: {{ .Values.cart.port }}
+          env:
+            - name: PORT
+              value: {{ .Values.cart.port | quote }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.cart.port }}
+          resources:
+            requests:
+              cpu: {{ .Values.cart.resources.requests.cpu }}
+              memory: {{ .Values.cart.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.cart.resources.limits.cpu }}
+              memory: {{ .Values.cart.resources.limits.memory }}

@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search
+  namespace: {{ .Release.Namespace }}
+  labels: { app: search }
+spec:
+  replicas: {{ .Values.search.replicas }}
+  selector:
+    matchLabels: { app: search }
+  template:
+    metadata:
+      labels: { app: search }
+    spec:
+      containers:
+        - name: search
+          image: {{ if .Values.registry }}{{ printf "%s/%s:%s" .Values.registry .Values.search.image .Values.search.tag | quote }}{{ else }}{{ printf "%s:%s" .Values.search.image .Values.search.tag | quote }}{{ end }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.search.port }}
+          env:
+            - name: PORT
+              value: {{ .Values.search.port | quote }}
+          # Cambiamos la ruta a /health que es la que pusimos en tu Node.js
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.search.port }}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.search.port }}
+            initialDelaySeconds: 10
+          resources:
+            requests:
+              cpu: {{ .Values.search.resources.requests.cpu }}
+              memory: {{ .Values.search.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.search.resources.limits.cpu }}
+              memory: {{ .Values.search.resources.limits.memory }}
